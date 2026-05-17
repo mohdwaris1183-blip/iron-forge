@@ -563,36 +563,49 @@ async def create_checkout(body: CheckoutIn, request: Request):
 @api.get("/checkout/status/{session_id}")
 async def checkout_status(session_id: str):
     api_key = os.environ.get("STRIPE_API_KEY")
-    stripe_checkout = StripeCheckout(api_key=api_key, webhook_url="")
-    status: CheckoutStatusResponse = await stripe_checkout.get_checkout_status(session_id)
-
-    txn = await db.payment_transactions.find_one({"session_id": session_id})
+    txn = await db.payment_transactions.find_one({"session_id": session_id}, {"_id": 0})
     already_processed = txn and txn.get("payment_status") == "paid"
 
-    await db.payment_transactions.update_one(
-        {"session_id": session_id},
-        {"$set": {
-            "payment_status": status.payment_status,
+    # Try to fetch live status from Stripe; if the wrapper can't see the session yet
+    # (eager polling, propagation lag, or test-key visibility), fall back to the
+    # cached row so the frontend can keep polling without 500s.
+    try:
+        stripe_checkout = StripeCheckout(api_key=api_key, webhook_url="")
+        status: CheckoutStatusResponse = await stripe_checkout.get_checkout_status(session_id)
+        live = {
             "status": status.status,
+            "payment_status": status.payment_status,
             "amount_total": status.amount_total,
-            "updated_at": datetime.now(timezone.utc).isoformat(),
-        }},
-    )
-
-    # Grant membership tier on first successful payment
-    if status.payment_status == "paid" and not already_processed and txn and txn.get("user_email"):
-        await db.users.update_one(
-            {"email": txn["user_email"]},
-            {"$set": {"membership_tier": txn.get("tier"), "billing_cycle": txn.get("billing")}},
+            "currency": status.currency,
+            "metadata": status.metadata,
+        }
+        await db.payment_transactions.update_one(
+            {"session_id": session_id},
+            {"$set": {
+                "payment_status": live["payment_status"],
+                "status": live["status"],
+                "amount_total": live["amount_total"],
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            }},
         )
 
-    return {
-        "status": status.status,
-        "payment_status": status.payment_status,
-        "amount_total": status.amount_total,
-        "currency": status.currency,
-        "metadata": status.metadata,
-    }
+        if live["payment_status"] == "paid" and not already_processed and txn and txn.get("user_email"):
+            await db.users.update_one(
+                {"email": txn["user_email"]},
+                {"$set": {"membership_tier": txn.get("tier"), "billing_cycle": txn.get("billing")}},
+            )
+        return live
+    except Exception as e:
+        logger.warning(f"Stripe status retrieve failed for {session_id}: {e}")
+        if txn:
+            return {
+                "status": txn.get("status", "open"),
+                "payment_status": txn.get("payment_status", "unpaid"),
+                "amount_total": txn.get("amount_total", int(float(txn.get("amount", 0)) * 100)),
+                "currency": txn.get("currency", "usd"),
+                "metadata": txn.get("metadata", {}),
+            }
+        return {"status": "open", "payment_status": "unpaid", "amount_total": 0, "currency": "usd", "metadata": {}}
 
 
 @api.post("/webhook/stripe")
