@@ -1,0 +1,113 @@
+{
+  "theme": "dark",
+  "archetype": "2_performance_pro",
+  "colors": {
+    "background": "#0A0A0A",
+    "surface": "#121212",
+    "surface_hover": "#1A1A1A",
+    "primary": "#0066FF",
+    "primary_hover": "#0052CC",
+    "accent": "#00E5FF",
+    "text_primary": "#FFFFFF",
+    "text_secondary": "#A1A1AA",
+    "border": "#27272A",
+    "border_focus": "#0066FF"
+  },
+  "typography": {
+    "fonts": {
+      "heading": "Oswald",
+      "body": "Outfit",
+      "mono": "JetBrains Mono"
+    },
+    "rules": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tighter uppercase",
+      "h2": "text-3xl sm:text-4xl font-semibold tracking-tight uppercase",
+      "h3": "text-xl sm:text-2xl font-semibold tracking-tight uppercase",
+      "body": "text-base font-normal leading-relaxed text-zinc-400",
+      "overline": "text-xs font-bold tracking-[0.2em] uppercase text-blue-500"
+    }
+  },
+  "layout_spacing": {
+    "container": "max-w-7xl mx-auto px-6 lg:px-8",
+    "section": "py-24 sm:py-32",
+    "bento_grid": "grid grid-cols-1 md:grid-cols-12 gap-6",
+    "border_radius": "rounded-sm"
+  },
+  "surface_strategies": {
+    "cards": "bg-[#121212] border border-zinc-800 rounded-sm overflow-hidden hover:border-zinc-700 transition-colors",
+    "glass": "bg-black/60 backdrop-blur-xl border-b border-white/10",
+    "pricing_card_active": "relative bg-[#121212] border border-blue-500 rounded-sm shadow-[0_0_30px_rgba(0,102,255,0.15)] overflow-hidden"
+  },
+  "animations": {
+    "hover": "transition-all duration-300 ease-out",
+    "button_hover": "hover:bg-blue-600 hover:-translate-y-0.5 transition-all",
+    "scroll_reveal": "opacity-0 translate-y-8 animate-in fade-in slide-in-from-bottom-8 duration-700"
+  },
+  "media": {
+    "hero_bg": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/2ddc081b-4438-44dc-b2f7-4ae689450767/images/9d8ae12c31f454460efb544b5d8a16feb90d8504d2188446dae4743c7c38fe89.png",
+      "description": "Luxury gym interior with electric blue neon accents"
+    },
+    "texture_bg": {
+      "url": "https://static.prod-images.emergentagent.com/jobs/2ddc081b-4438-44dc-b2f7-4ae689450767/images/f66173c8201641e94332d24a27e2607a8f2ae4722f0ab32d8cbc771966500e76.png",
+      "description": "Dark tactical obsidian background"
+    },
+    "classes": [
+      {
+        "url": "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwyfHxneW0lMjB3b3Jrb3V0JTIwZGFya3xlbnwwfHx8fDE3NzkwNDUyNjB8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Man with barbell"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1526506118085-60ce8714f8c5?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwxfHxneW0lMjB3b3Jrb3V0JTIwZGFya3xlbnwwfHx8fDE3NzkwNDUyNjB8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Grayscale photo of man working out"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1637430308606-86576d8fef3c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Njd8MHwxfHNlYXJjaHwzfHxneW0lMjB3b3Jrb3V0JTIwZGFya3xlbnwwfHx8fDE3NzkwNDUyNjB8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Gym machines"
+      },
+      {
+        "url": "https://images.pexels.com/photos/136404/pexels-photo-136404.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Woman leg press"
+      }
+    ],
+    "trainers": [
+      {
+        "url": "https://images.pexels.com/photos/3912944/pexels-photo-3912944.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Male gym trainer under blue neon lights"
+      },
+      {
+        "url": "https://images.pexels.com/photos/10960029/pexels-photo-10960029.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Man with tattoos adjusting wraps"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1548690312-e3b507d8c110?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwyfHxmaXRuZXNzJTIwdHJhaW5lciUyMHBvcnRyYWl0fGVufDB8fHx8MTc3OTAzMDcwNnww&ixlib=rb-4.1.0&q=85",
+        "description": "Woman with black rope"
+      },
+      {
+        "url": "https://images.unsplash.com/photo-1704223523169-52feeed90365?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwzfHxmaXRuZXNzJTIwdHJhaW5lciUyMHBvcnRyYWl0fGVufDB8fHx8MTc3OTAzMDcwNnww&ixlib=rb-4.1.0&q=85",
+        "description": "Man in black tank top posing"
+      }
+    ]
+  },
+  "component_instructions": {
+    "global": "Apply dark mode strictly. The default background should be #0A0A0A. Customize shadcn components to use the Electric Blue (#0066FF) primary color. Avoid rounded-xl, use rounded-sm to maintain tactical aesthetic.",
+    "navigation": "Use a sticky glass header (bg-black/60 backdrop-blur-xl border-b border-white/10). Must include brand text, links visible on desktop, and a primary 'Join Now' CTA button.",
+    "hero": "Must use 'hero_bg' image with a bg-black/50 overlay. Text must be left-aligned or centered with H1 in Oswald font. Include dual CTAs: Primary Blue and Secondary Outline. Ensure strong typography hierarchy.",
+    "classes_grid": "Use bento grid layout (grid-cols-1 md:grid-cols-12). Apply high-contrast overlays to class images. Mix col-span-8 and col-span-4 to create asymmetry.",
+    "pricing": "Render 3 cards. The middle card must use the 'pricing_card_active' surface strategy. Use a Shadcn switch/toggle for monthly vs annual.",
+    "trainers": "Cards must show image with a grayscale filter that turns full color or tinted blue on hover.",
+    "bmi_calculator": "Use a card-based form with Shadcn inputs and sliders. Dark tactical styling.",
+    "schedule": "Weekly calendar view. Use Shadcn select components for filtering by class type or trainer.",
+    "checkout": "Use Shadcn components for Stripe checkout UI. Clean, high contrast, minimal distractions.",
+    "auth_modals": "Use Shadcn Dialog. Clear hierarchy, social login buttons, primary CTA.",
+    "contact": "Embed map. Form using Shadcn inputs. Map should be styled dark (e.g. grayscale invert or Mapbox dark theme).",
+    "icons": "Use @phosphor-icons/react for sharp, tactical iconography. Prioritize sharp angular icons."
+  },
+  "critical_rules": [
+    "Do NOT use Inter for any headings. Strictly use Oswald for headings and Outfit for body text.",
+    "All interactive elements MUST have data-testid attributes (e.g., data-testid='pricing-monthly-toggle').",
+    "Never use pure transparent backgrounds for headers.",
+    "Ensure minimum 4.5:1 text contrast for normal text.",
+    "Use 1px solid borders to define surfaces instead of soft shadows (Tactical Minimalism)."
+  ]
+}
