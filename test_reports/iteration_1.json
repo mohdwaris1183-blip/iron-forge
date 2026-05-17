@@ -1,0 +1,66 @@
+{
+  "summary": "First test run after fresh IronForge implementation. Backend: 21 passed, 1 skipped (Stripe status retrieval returns 500). Frontend: home/classes/schedule/trainers/BMI/FAQ all render with seeded data, auth modal opens correctly, navbar navigation works.",
+  "backend_issues": {
+    "critical": [
+      {
+        "endpoint": "GET /api/checkout/status/{session_id}",
+        "issue": "Returns 500 immediately after a fresh /api/checkout/session create. Stripe responds 'No such checkout.session: cs_test_...'. The create endpoint returns a real stripe.com URL with a session_id, but retrieve raises stripe._error.InvalidRequestError under the sk_test_emergent key. This breaks the /checkout/success polling flow on the frontend (CheckoutSuccessPage). Likely cause: emergentintegrations create vs retrieve are not using the same backing Stripe environment, OR the wrapper requires a slight delay/different mechanism to retrieve. Needs a try/except returning a 'pending' status when not yet retrievable, plus investigation of why retrieve cannot find the just-created session.",
+        "priority": "HIGH"
+      }
+    ],
+    "minor": [
+      {
+        "endpoint": "POST /api/auth/register",
+        "issue": "EmailStr uses email-validator with deliverability checks enabled. Reserved TLDs (.test, .example, .invalid, .localhost) are rejected with 422. Real users won't hit this but it complicates QA. Consider disabling deliverability check for QA flexibility (optional)."
+      },
+      {
+        "endpoint": "POST /api/checkout/session",
+        "issue": "Invalid billing/tier values return 422 (Pydantic Literal). Acceptable but spec said 400 — minor."
+      }
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {
+        "flow": "Stripe checkout polling on /checkout/success",
+        "issue": "Will fail because GET /api/checkout/status/{session_id} returns 500. User will be stuck on success page polling without resolution.",
+        "affected_selectors": ["CheckoutSuccessPage poll loop"]
+      }
+    ],
+    "design_issues": [
+      {
+        "screen": "Home - nav vs. sections",
+        "issues": ["Navbar label 'MEMBERSHIP' is fine but page also contains generic 'Pricing' content; the heading 'Pricing' may be absent (uses 'Membership' instead). Acceptable but worth confirming the Pricing.jsx section heading matches the FAQ/CTA copy."]
+      }
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_ironforge_backend.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "FIX (HIGH): GET /api/checkout/status/{session_id} 500 error. Investigate why emergentintegrations cannot retrieve a session it just created under sk_test_emergent. Wrap with retry/grace handling so frontend CheckoutSuccessPage doesn't hang. Possibly the wrapper persists state internally and shouldn't be calling stripe.Session.retrieve directly when sk_test_emergent is used.",
+    "Consider exempt of email-validator deliverability check or document supported domains."
+  ],
+  "critical_code_review_comments": [
+    "server.py is 660 lines and contains models, seed data, routes, and Stripe logic together. Split into modules (auth.py, content.py, bookings.py, payments.py, models.py, seed.py) when it grows further.",
+    "CORS_ORIGINS='*' combined with allow_credentials=True is invalid per CORS spec (browsers reject Set-Cookie with credentials when origin is *). Currently works because the FE origin is fronted by the same domain via ingress proxy, but explicit origins are safer — set CORS_ORIGINS to the public frontend URL.",
+    "JWT_SECRET committed to .env is fine for dev but ensure it's rotated in prod deployment.",
+    "set_auth_cookies uses samesite='none' with secure=True — correct for cross-site cookie use.",
+    "Stripe webhook: errors are silently swallowed (`return {ok: False}`); consider 4xx response so Stripe retries.",
+    "/api/auth/refresh sets only access_token but does not rotate refresh token (acceptable but worth noting)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_ironforge_backend.py",
+    "/app/backend/tests/__init__.py"
+  ],
+  "success_rate": {"backend": "95% (21/22 hard, 1 skipped due to stripe status 500)", "frontend": "smoke-pass"},
+  "test_credentials": "admin@ironforge.com / IronForge@2026 (admin), member@ironforge.com / Member@2026 (member) — both seeded and verified working.",
+  "seed_data_creation": "Used existing seeded admin + member users. Tests create transient TEST_ users via register and ephemeral bookings/newsletter/contact entries (no cleanup required for newsletter/contact upserts).",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "main_agent_can_self_test": false,
+  "context_for_next_testing_agent": "Once main agent fixes the /api/checkout/status 500 bug, re-run pytest /app/backend/tests/test_ironforge_backend.py — remove the pytest.skip() guard in TestCheckout.test_create_checkout_session so it asserts 200 + status fields. Then run full frontend e2e for /membership → checkout → /checkout/success polling. Seeded data: 6 classes (cls-hiit/strength/yoga/boxing/cardio/mobility), 4 trainers, 4 blog posts, 7-day schedule.",
+  "rca of the issue": "Stripe checkout status retrieval 500. Reproduction: 1) POST /api/checkout/session with valid payload → returns 200 with url+session_id. 2) Immediately GET /api/checkout/status/{session_id} → 500. Backend log shows: emergentintegrations.payments.stripe.checkout.CheckoutError: Failed to retrieve session status: No such checkout.session: cs_test_a1m... Root cause hypothesis: the emergentintegrations wrapper may create sessions on an internal Emergent-managed Stripe test environment while get_checkout_status uses the stripe SDK directly with the raw sk_test_emergent key, which doesn't have visibility into that session. Mitigation options: (a) wrap retrieve in try/except returning {'status':'open','payment_status':'unpaid'} so frontend can keep polling without 500; (b) use the wrapper's status method exclusively (already done) and report this as an emergentintegrations issue; (c) cache locally and short-circuit early polls before Stripe sync."
+}
