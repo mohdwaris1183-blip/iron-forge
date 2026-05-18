@@ -10,6 +10,8 @@ import uuid
 import secrets
 import bcrypt
 import jwt
+import asyncio
+import resend
 from datetime import datetime, timezone, timedelta
 from typing import List, Optional, Literal
 from fastapi import FastAPI, APIRouter, HTTPException, Request, Response, Depends
@@ -22,6 +24,7 @@ from emergentintegrations.payments.stripe.checkout import (
     CheckoutStatusResponse,
     CheckoutSessionRequest,
 )
+from emails import send_email, contact_autoreply_html, newsletter_welcome_html, booking_confirmation_html
 
 # ------------------------------------------------------------------
 # Config & DB
@@ -455,6 +458,12 @@ async def create_booking(body: BookingCreate, user: dict = Depends(get_current_u
     }
     await db.bookings.insert_one(doc)
     doc.pop("_id", None)
+    first = (user.get("name") or "").split(" ")[0]
+    asyncio.create_task(send_email(
+        user["email"],
+        f"Booked: {cls['name']} · {body.schedule_day} {body.schedule_time}",
+        booking_confirmation_html(first, cls["name"], body.schedule_day, body.schedule_time, cls.get("trainer", "your coach")),
+    ))
     return doc
 
 
@@ -477,11 +486,13 @@ async def cancel_booking(booking_id: str, user: dict = Depends(get_current_user)
 # ------------------------------------------------------------------
 @api.post("/newsletter")
 async def newsletter(body: NewsletterIn):
+    email_addr = body.email.lower()
     await db.newsletter.update_one(
-        {"email": body.email.lower()},
-        {"$set": {"email": body.email.lower(), "created_at": datetime.now(timezone.utc).isoformat()}},
+        {"email": email_addr},
+        {"$set": {"email": email_addr, "created_at": datetime.now(timezone.utc).isoformat()}},
         upsert=True,
     )
+    asyncio.create_task(send_email(email_addr, "Welcome to The IronForge Briefing", newsletter_welcome_html()))
     return {"ok": True, "message": "Welcome to the IronForge briefing."}
 
 
@@ -492,6 +503,8 @@ async def contact(body: ContactIn):
     doc["created_at"] = datetime.now(timezone.utc).isoformat()
     await db.contact_messages.insert_one(doc)
     doc.pop("_id", None)
+    first = (body.name or "").split(" ")[0]
+    asyncio.create_task(send_email(body.email, "We got your message — IronForge", contact_autoreply_html(first)))
     return {"ok": True, "message": "Message received. A coach will reach out within 24 hours."}
 
 
