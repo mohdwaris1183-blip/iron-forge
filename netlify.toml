@@ -1,0 +1,13 @@
+[build]
+  base = "frontend"
+  publish = "frontend/build"
+  command = "yarn install && yarn build"
+
+[build.environment]
+  NODE_VERSION = "20"
+  CI = "false"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
